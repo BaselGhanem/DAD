@@ -1,0 +1,106 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function verified() {
+      return request.auth != null && request.auth.token.email_verified == true &&
+        request.auth.token.email is string && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    function myAccount() {
+      return get(/databases/$(database)/documents/executiveAccounts/$(request.auth.uid)).data;
+    }
+    function active() {
+      return verified() && myAccount().active == true && myAccount().email == request.auth.token.email;
+    }
+    function admin() { return active() && myAccount().role == 'admin'; }
+    function allowedRole(role) {
+      return active() && (myAccount().role == 'admin' || (myAccount().role == role && myAccount().canUpload == true));
+    }
+    function validAccount(d) {
+      return d.keys().hasAll(['email','active','role','canUpload','updatedAt','updatedBy']) &&
+        d.keys().hasOnly(['email','active','role','canUpload','updatedAt','updatedBy']) &&
+        d.active is bool && d.canUpload is bool && d.email is string && d.email.size() <= 254 &&
+        d.email.matches('^[^ @]+@[^ @]+\\.[^ @]+$') &&
+        d.role in ['ceo','cfo','cco'] && d.updatedBy == request.auth.uid && d.updatedAt == request.time;
+    }
+    match /executiveAccounts/{uid} {
+      allow get: if admin() || (verified() && request.auth.uid == uid && resource.data.email == request.auth.token.email);
+      allow list: if admin();
+      allow create: if admin() && uid != request.auth.uid && validAccount(request.resource.data);
+      allow update: if admin() && uid != request.auth.uid && resource.data.role != 'admin' && validAccount(request.resource.data);
+      allow delete: if false;
+    }
+    function validPeriod(d) {
+      return d.period is string && ((d.role == 'ceo' && d.period.matches('^20[0-9][0-9]-(Q[1-4]|YTD-(0[1-9]|1[0-2]))$')) ||
+        (d.role in ['cfo','cco'] && d.period.matches('^20[0-9][0-9]-(0[1-9]|1[0-2])$')));
+    }
+    function validDraft(d) {
+      return d.keys().hasAll(['uid','role','scope','period','scenario','schema','count','createdAt','status']) &&
+        d.keys().hasOnly(['uid','role','scope','period','scenario','schema','count','createdAt','status']) &&
+        d.uid == request.auth.uid && d.role in ['ceo','cfo','cco'] && allowedRole(d.role) &&
+        d.scope == (d.role == 'cco' ? 'COMMERCE' : 'GROUP') &&
+        validPeriod(d) && d.scenario in ['actual','budget','prior','forecast','previous_forecast'] &&
+        d.schema == 'DAD-KPI-1' && d.count is int && d.count >= 1 && d.count <= 50 &&
+        d.createdAt == request.time && d.status == 'submitted';
+    }
+    function validMetric(role, key, scale) {
+      return
+        (role == 'cfo' && scale == 'USD' && key in ["group_net_revenue","group_gross_profit","group_ebitda","group_operating_cash_flow","group_available_cash","group_receivables","group_inventory","group_payables","group_capex"]) ||
+        (role == 'ceo' && scale == 'PCT' && key in ["strategic_goal_pct","operational_efficiency_pct","production_yield_pct","oee_pct","retention_pct","training_completion_pct","internal_mobility_pct","batch_pass_pct","pipeline_progress_pct","compliance_score_pct","sop_completion_pct","partnership_roi_pct","system_uptime_pct","digital_progress_pct"]) ||
+        (role == 'ceo' && scale == 'COUNT' && key in ["priority_projects","headcount","recorded_deviations","clinical_trials","medical_inquiries","regulatory_submissions","pv_safety_signals","deal_pipeline","new_markets","security_incidents"]) ||
+        (role == 'ceo' && scale == 'USD' && key in ["rd_investment","research_spend","acquisition_cost","infrastructure_cost"]) ||
+        (role == 'ceo' && scale == 'DAYS' && key in ["lead_time_days","release_days"]) ||
+        (role == 'ceo' && scale == 'TIMES' && key in ["inventory_turnover"]) ||
+        (role == 'ceo' && scale == 'SCORE' && key in ["deviation_index","audit_readiness","publication_index"]) ||
+        (role == 'ceo' && scale == 'HOURS' && key in ["resolution_hours"]) ||
+        (role == 'cco' && scale == 'USD' && key in ["ims_net_usd","ims_gross_profit","ims_discounts","ims_returns","tms_net_usd","tms_gross_profit","tms_discounts","tms_returns"]) ||
+        (role == 'cco' && scale == 'COUNT' && key in ["ims_net_units","ims_bonus_units","tms_net_units","tms_bonus_units"]);
+    }
+    function validRow(d,key,role) {
+      return d.keys().hasAll(['metric','unit','value','source']) && d.keys().hasOnly(['metric','unit','value','source']) &&
+        d.metric == key && validMetric(role,key,d.unit) && d.value is number &&
+        d.value >= -1000000000000 && d.value <= 1000000000000 &&
+        (d.unit != 'COUNT' || d.value is int) &&
+        (d.unit != 'PCT' || (d.value >= -1000 && d.value <= 1000)) &&
+        (d.unit in ['USD','COUNT','PCT'] || d.value >= 0) &&
+        d.source is string && d.source.size() <= 200 && d.source.matches('.*[^ ].*');
+    }
+    function canReadDraft(d) {
+      return active() && (myAccount().role == 'admin' ||
+        (d.uid == request.auth.uid && d.role == myAccount().role && myAccount().canUpload == true));
+    }
+    match /executiveDrafts/{id} {
+      allow get, list: if canReadDraft(resource.data);
+      allow create: if active() && validDraft(request.resource.data);
+      allow update: if admin() && resource.data.status == 'submitted' &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedBy','reviewedAt']) &&
+        request.resource.data.status in ['reviewed','returned'] &&
+        request.resource.data.reviewedBy == request.auth.uid && request.resource.data.reviewedAt == request.time;
+      allow delete: if false;
+      match /rows/{key} {
+        function draftBefore() { return get(/databases/$(database)/documents/executiveDrafts/$(id)).data; }
+        function draftAfter() { return getAfter(/databases/$(database)/documents/executiveDrafts/$(id)).data; }
+        function acceptsRow(d) {
+          return d.uid == request.auth.uid && d.createdAt == request.time && d.status == 'submitted' &&
+            allowedRole(d.role) && validRow(request.resource.data,key,d.role);
+        }
+        allow get, list: if canReadDraft(draftBefore());
+        allow create: if active() && acceptsRow(draftAfter());
+        allow update, delete: if false;
+      }
+    }
+    function canReadAudience(audience) {
+      return active() && (myAccount().role == 'admin' ||
+        audience == myAccount().role || (audience == 'finance_reference' && myAccount().role in ['ceo','cfo','cco']));
+    }
+    match /executivePublished/{audience} {
+      // Privileged server writes only. No anonymous dashboard can read a release.
+      allow get: if canReadAudience(audience);
+      allow list, write: if false;
+      match /releases/{revision} {
+        allow get: if canReadAudience(audience);
+        allow list, write: if false;
+      }
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

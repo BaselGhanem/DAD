@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Executive Data Desk · Dar Al Dawa</title>
+<link rel="stylesheet" href="./desk.css">
+<script src="./desk.mjs" type="module"></script>
+</head>
+<body>
+<header class="top"><span class="mark">DAD</span><span class="wordmark">DAR AL DAWA<br><b>Executive Data Desk</b></span><div class="account"><span id="userEmail"></span><button id="signOut" class="quiet" hidden>Sign out</button></div></header>
+<main>
+ <section class="hero">
+  <div class="stamp"><span></span> PRIVATE WORKSPACE</div>
+  <h1>Executive Data Desk</h1>
+  <p>Enter, verify, and submit numbers for executive review. Public presentation dashboards are not changed by submissions.</p>
+ </section>
+ <p id="globalStatus" class="status" role="status" aria-live="polite">Checking workspace configuration…</p>
+ <section class="card auth" id="signInPanel" hidden aria-labelledby="signinTitle">
+  <p class="eyebrow">ACCOUNT ACCESS</p><h2 id="signinTitle">Sign in to your workspace</h2>
+  <p>Use your approved Google account. Signing in alone does not grant access.</p>
+  <button id="signIn">Continue with Google</button>
+ </section>
+ <section id="release" class="card" hidden>
+ <div class="sectionhead"><div><p class="eyebrow">APPROVED REPORTING</p><h2>Published numbers</h2></div><button id="refreshRelease" class="quiet">Refresh</button></div>
+ <p class="hint">Approved values only, from the same release. This view cannot edit or publish data.</p>
+ <div id="releaseRoleControl" hidden><label>View workspace<select id="releaseRole"></select></label></div>
+ <div id="releaseResults" aria-live="polite"></div>
+</section>
+ <div id="editor" hidden>
+  <section class="card">
+   <div class="sectionhead"><div><p class="eyebrow">01 · TEMPLATE</p><h2>Prepare your numbers</h2></div><span class="pill" id="roleBadge"></span></div>
+   <p class="hint">Enter only your assigned KPIs. Consolidated finance inputs live in one CFO template. IMS and TMS commercial KPIs remain separate.</p>
+   <div class="inline-controls"><label>Reporting workspace<select id="workspace"></select></label><button id="download" class="quiet">Download Excel template</button></div>
+  </section>
+  <section class="card">
+   <p class="eyebrow">02 · VALIDATION</p><h2>Preview an Excel upload</h2>
+   <p class="hint">The workbook is read on your device. Nothing is uploaded until you submit a validated draft.</p>
+   <label class="drop">Select a completed .xlsx workbook<span>Up to 3 MB · values only · no formulas</span><input id="workbook" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>
+   <p id="importStatus" class="muted" role="status" aria-live="polite"></p>
+   <ul id="problems" class="problems" hidden></ul>
+   <div id="preview" hidden><p class="pill" id="previewLabel"></p><div class="overflow"><table><thead><tr><th>Metric</th><th>Value</th><th>Unit</th><th>Source</th></tr></thead><tbody id="previewRows"></tbody></table></div>
+    <div class="inline-controls"><button id="submit">Submit private draft</button><span class="muted">Drafts do not publish automatically.</span></div>
+   </div>
+  </section>
+ </div>
+ <section id="history" class="card" hidden>
+  <div class="sectionhead"><div><p class="eyebrow">03 · REVIEW QUEUE</p><h2 id="historyTitle">Recent drafts</h2></div><button id="reload" class="quiet">Refresh</button></div>
+  <div id="draftQueue"></div><div id="draftDetail" aria-live="polite"></div>
+ </section>
+ <section id="adminPanel" class="card" hidden>
+  <div class="sectionhead"><div><p class="eyebrow">ACCESS CONTROL</p><h2>Manage people</h2></div><span class="pill">Administrator</span></div>
+  <p class="hint">Use the Firebase Authentication UID and verified Google email. An unlisted account cannot read or write any data.</p>
+  <form id="accountForm">
+   <label>Firebase UID<input id="uid" type="text" maxlength="128" required autocomplete="off"></label>
+   <label>Verified email<input id="email" type="email" maxlength="254" required></label>
+   <label>Workspace role<select id="accountRole"><option>CEO</option><option>CFO</option><option>CCO</option></select></label>
+   <fieldset><legend>Permissions</legend><label class="check"><input type="checkbox" id="allowUpload" checked> Can submit drafts</label><label class="check"><input type="checkbox" id="accountActive" checked> Account active</label></fieldset>
+   <button type="submit" id="saveAccount">Save account access</button>
+  </form>
+  <p id="accountStatus" role="status" class="muted" aria-live="polite"></p>
+  <div id="accounts" class="accounts"></div>
+ </section>
+</main>
+<footer>Dar Al Dawa · Executive Reporting · Controlled data entry</footer>
+</body>
+</html>

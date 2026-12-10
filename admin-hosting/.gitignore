@@ -1,0 +1,7 @@
+node_modules/
+.firebaserc
+.firebase/
+.env*
+firebase-debug.log*
+firestore-debug.log*
+release-plan.json
