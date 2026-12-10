@@ -71,28 +71,28 @@ export function makeWorkbook(sheets){
   ]);
 }
 
-import {groups,headers,settingsHeaders,version,scenarios,limits} from './catalog.mjs';
+import {departments,departmentGroups,headers,settingsHeaders,version,scenarios,limits} from './catalog.mjs';
 export function downloadTemplate(role){
- const scope=role==='cco'?'COMMERCE':'GROUP';
+ const {scope,label,period}=departments[role];
  const notes=[
-  ['DAD EXECUTIVE INPUT','Controlled workbook · '+role.toUpperCase()],
-  ['1 · Settings','Enter a period as text. Do not change the schema, workspace or scope.'],
-  ['Period format',role==='ceo'?'YYYY-Q1 through YYYY-Q4 or YYYY-YTD-MM':'YYYY-MM (monthly input)'],
+  ['DAD EXECUTIVE INPUT','Controlled workbook · '+label],
+  ['1 · Settings','Enter a period as text. Do not change the schema, department or scope.'],
+  ['Period format',period==='quarterYtd'?'YYYY-Q1 through YYYY-Q4 or YYYY-YTD-MM':'YYYY-MM (monthly input)'],
   ['Scenarios',scenarios.join(', ')],['2 · KPI Input','Enter values and source references in the colored cells only.'],
   ['Number format','Use numbers, not formulas or text. Enter US dollars in full; 39.5 means 39.5 percent.'],
   ['Blanks','Leave unavailable values blank. Zero is a distinct reported value.'],
   ['Source reference','Use a report name or internal reference for every entered value. Do not include credentials.'],
   ['3 · Preview and submit','Review the validation, then submit a protected draft. No public dashboard is updated.'],
-  ['Shared finance','Enter consolidated financial values only through CFO. CEO and CCO must not enter duplicates.'],
+  ['Shared finance','Enter consolidated financial values only through Finance. Other departments must not enter duplicates.'],
   ['Cash balances','End-of-period values are snapshots and must never be added across months.'],
   ['Commercial','IMS/TMS sales must not be relabeled as consolidated external net revenue.'],
   ['Scope','This template captures KPI-level data only. It does not replace transaction-grain or SKU/market records.'],
-  ...groups[role].filter(g=>g.notes).map(g=>[g.label,g.notes])
+  ...departmentGroups[role].filter(g=>g.notes).map(g=>[g.label,g.notes])
  ];
  return makeWorkbook([
   {name:'Instructions',rows:notes},
-  {name:'Settings',rows:[settingsHeaders,['Schema',version],['Workspace',role.toUpperCase()],['Period',''],['Scenario','actual'],['Scope',scope]]},
-  {name:'KPI Input',rows:[headers,...groups[role].map(m=>[m.id,m.section,m.label,m.unit,'',''])]},
+  {name:'Settings',rows:[settingsHeaders,['Schema',version],['Department',role],['Period',''],['Scenario','actual'],['Scope',scope]]},
+  {name:'KPI Input',rows:[headers,...departmentGroups[role].map(m=>[m.id,m.section,m.label,m.unit,'',''])]},
  ]);
 }
 

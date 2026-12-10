@@ -20,7 +20,7 @@ service cloud.firestore {
         d.keys().hasOnly(['email','active','role','canUpload','updatedAt','updatedBy']) &&
         d.active is bool && d.canUpload is bool && d.email is string && d.email.size() <= 254 &&
         d.email.matches('^[^ @]+@[^ @]+\\.[^ @]+$') &&
-        d.role in ['ceo','cfo','cco'] && d.updatedBy == request.auth.uid && d.updatedAt == request.time;
+        d.role in ["general_management","operations","hr","quality_operations","scientific","quality_compliance","business_development","it","finance","commercial","executive_ceo","executive_cfo","executive_cco"] && (d.role in ["general_management","operations","hr","quality_operations","scientific","quality_compliance","business_development","it","finance","commercial"] || d.canUpload == false) && d.updatedBy == request.auth.uid && d.updatedAt == request.time;
     }
     match /executiveAccounts/{uid} {
       allow get: if admin() || (verified() && request.auth.uid == uid && resource.data.email == request.auth.token.email);
@@ -30,30 +30,48 @@ service cloud.firestore {
       allow delete: if false;
     }
     function validPeriod(d) {
-      return d.period is string && ((d.role == 'ceo' && d.period.matches('^20[0-9][0-9]-(Q[1-4]|YTD-(0[1-9]|1[0-2]))$')) ||
-        (d.role in ['cfo','cco'] && d.period.matches('^20[0-9][0-9]-(0[1-9]|1[0-2])$')));
+      return d.period is string && ((d.role in ["general_management","operations","hr","quality_operations","scientific","quality_compliance","business_development","it"] && d.period.matches('^20[0-9][0-9]-(Q[1-4]|YTD-(0[1-9]|1[0-2]))$')) ||
+        (d.role in ["finance","commercial"] && d.period.matches('^20[0-9][0-9]-(0[1-9]|1[0-2])$')));
     }
     function validDraft(d) {
       return d.keys().hasAll(['uid','role','scope','period','scenario','schema','count','createdAt','status']) &&
         d.keys().hasOnly(['uid','role','scope','period','scenario','schema','count','createdAt','status']) &&
-        d.uid == request.auth.uid && d.role in ['ceo','cfo','cco'] && allowedRole(d.role) &&
-        d.scope == (d.role == 'cco' ? 'COMMERCE' : 'GROUP') &&
+        d.uid == request.auth.uid && d.role in ["general_management","operations","hr","quality_operations","scientific","quality_compliance","business_development","it","finance","commercial"] && allowedRole(d.role) &&
+        d.scope == (d.role == 'commercial' ? 'COMMERCE' : 'GROUP') &&
         validPeriod(d) && d.scenario in ['actual','budget','prior','forecast','previous_forecast'] &&
-        d.schema == 'DAD-KPI-1' && d.count is int && d.count >= 1 && d.count <= 50 &&
+        d.schema == 'DAD-DEPT-KPI-2' && d.count is int && d.count >= 1 && d.count <= 50 &&
         d.createdAt == request.time && d.status == 'submitted';
     }
     function validMetric(role, key, scale) {
       return
-        (role == 'cfo' && scale == 'USD' && key in ["group_net_revenue","group_gross_profit","group_ebitda","group_operating_cash_flow","group_available_cash","group_receivables","group_inventory","group_payables","group_capex"]) ||
-        (role == 'ceo' && scale == 'PCT' && key in ["strategic_goal_pct","operational_efficiency_pct","production_yield_pct","oee_pct","retention_pct","training_completion_pct","internal_mobility_pct","batch_pass_pct","pipeline_progress_pct","compliance_score_pct","sop_completion_pct","partnership_roi_pct","system_uptime_pct","digital_progress_pct"]) ||
-        (role == 'ceo' && scale == 'COUNT' && key in ["priority_projects","headcount","recorded_deviations","clinical_trials","medical_inquiries","regulatory_submissions","pv_safety_signals","deal_pipeline","new_markets","security_incidents"]) ||
-        (role == 'ceo' && scale == 'USD' && key in ["rd_investment","research_spend","acquisition_cost","infrastructure_cost"]) ||
-        (role == 'ceo' && scale == 'DAYS' && key in ["lead_time_days","release_days"]) ||
-        (role == 'ceo' && scale == 'TIMES' && key in ["inventory_turnover"]) ||
-        (role == 'ceo' && scale == 'SCORE' && key in ["deviation_index","audit_readiness","publication_index"]) ||
-        (role == 'ceo' && scale == 'HOURS' && key in ["resolution_hours"]) ||
-        (role == 'cco' && scale == 'USD' && key in ["ims_net_usd","ims_gross_profit","ims_discounts","ims_returns","tms_net_usd","tms_gross_profit","tms_discounts","tms_returns"]) ||
-        (role == 'cco' && scale == 'COUNT' && key in ["ims_net_units","ims_bonus_units","tms_net_units","tms_bonus_units"]);
+        (role == 'general_management' && scale == 'PCT' && key in ["strategic_goal_pct","operational_efficiency_pct"]) ||
+        (role == 'general_management' && scale == 'COUNT' && key in ["priority_projects"]) ||
+        (role == 'general_management' && scale == 'USD' && key in ["rd_investment"]) ||
+        (role == 'operations' && scale == 'PCT' && key in ["production_yield_pct","oee_pct"]) ||
+        (role == 'operations' && scale == 'DAYS' && key in ["lead_time_days"]) ||
+        (role == 'operations' && scale == 'TIMES' && key in ["inventory_turnover"]) ||
+        (role == 'hr' && scale == 'COUNT' && key in ["headcount"]) ||
+        (role == 'hr' && scale == 'PCT' && key in ["retention_pct","training_completion_pct","internal_mobility_pct"]) ||
+        (role == 'quality_operations' && scale == 'PCT' && key in ["batch_pass_pct"]) ||
+        (role == 'quality_operations' && scale == 'DAYS' && key in ["release_days"]) ||
+        (role == 'quality_operations' && scale == 'SCORE' && key in ["deviation_index","audit_readiness"]) ||
+        (role == 'quality_operations' && scale == 'COUNT' && key in ["recorded_deviations"]) ||
+        (role == 'scientific' && scale == 'COUNT' && key in ["clinical_trials","medical_inquiries"]) ||
+        (role == 'scientific' && scale == 'PCT' && key in ["pipeline_progress_pct"]) ||
+        (role == 'scientific' && scale == 'SCORE' && key in ["publication_index"]) ||
+        (role == 'scientific' && scale == 'USD' && key in ["research_spend"]) ||
+        (role == 'quality_compliance' && scale == 'COUNT' && key in ["regulatory_submissions","pv_safety_signals"]) ||
+        (role == 'quality_compliance' && scale == 'PCT' && key in ["compliance_score_pct","sop_completion_pct"]) ||
+        (role == 'business_development' && scale == 'COUNT' && key in ["deal_pipeline","new_markets"]) ||
+        (role == 'business_development' && scale == 'PCT' && key in ["partnership_roi_pct"]) ||
+        (role == 'business_development' && scale == 'USD' && key in ["acquisition_cost"]) ||
+        (role == 'it' && scale == 'PCT' && key in ["system_uptime_pct","digital_progress_pct"]) ||
+        (role == 'it' && scale == 'COUNT' && key in ["security_incidents"]) ||
+        (role == 'it' && scale == 'HOURS' && key in ["resolution_hours"]) ||
+        (role == 'it' && scale == 'USD' && key in ["infrastructure_cost"]) ||
+        (role == 'finance' && scale == 'USD' && key in ["group_net_revenue","group_gross_profit","group_ebitda","group_operating_cash_flow","group_available_cash","group_receivables","group_inventory","group_payables","group_capex"]) ||
+        (role == 'commercial' && scale == 'USD' && key in ["ims_net_usd","ims_gross_profit","ims_discounts","ims_returns","tms_net_usd","tms_gross_profit","tms_discounts","tms_returns"]) ||
+        (role == 'commercial' && scale == 'COUNT' && key in ["ims_net_units","ims_bonus_units","tms_net_units","tms_bonus_units"]);
     }
     function validRow(d,key,role) {
       return d.keys().hasAll(['metric','unit','value','source']) && d.keys().hasOnly(['metric','unit','value','source']) &&
@@ -90,7 +108,7 @@ service cloud.firestore {
     }
     function canReadAudience(audience) {
       return active() && (myAccount().role == 'admin' ||
-        audience == myAccount().role || (audience == 'finance_reference' && myAccount().role in ['ceo','cfo','cco']));
+        myAccount().role == ('executive_' + audience) || (audience == 'finance_reference' && myAccount().role in ["executive_ceo","executive_cfo","executive_cco"]));
     }
     match /executivePublished/{audience} {
       // Privileged server writes only. No anonymous dashboard can read a release.

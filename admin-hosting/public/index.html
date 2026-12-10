@@ -31,8 +31,8 @@
  <div id="editor" hidden>
   <section class="card">
    <div class="sectionhead"><div><p class="eyebrow">01 · TEMPLATE</p><h2>Prepare your numbers</h2></div><span class="pill" id="roleBadge"></span></div>
-   <p class="hint">Enter only your assigned KPIs. Consolidated finance inputs live in one CFO template. IMS and TMS commercial KPIs remain separate.</p>
-   <div class="inline-controls"><label>Reporting workspace<select id="workspace"></select></label><button id="download" class="quiet">Download Excel template</button></div>
+   <p class="hint">Enter only KPIs for your assigned department. Consolidated financial values belong to Finance. IMS and TMS commercial KPIs remain separate.</p>
+   <div class="inline-controls"><label>Data-entry department<select id="workspace"></select></label><button id="download" class="quiet">Download Excel template</button></div>
   </section>
   <section class="card">
    <p class="eyebrow">02 · VALIDATION</p><h2>Preview an Excel upload</h2>
@@ -55,7 +55,7 @@
   <form id="accountForm">
    <label>Firebase UID<input id="uid" type="text" maxlength="128" required autocomplete="off"></label>
    <label>Verified email<input id="email" type="email" maxlength="254" required></label>
-   <label>Workspace role<select id="accountRole"><option>CEO</option><option>CFO</option><option>CCO</option></select></label>
+   <label>Department or viewing role<select id="accountRole"></select></label>
    <fieldset><legend>Permissions</legend><label class="check"><input type="checkbox" id="allowUpload" checked> Can submit drafts</label><label class="check"><input type="checkbox" id="accountActive" checked> Account active</label></fieldset>
    <button type="submit" id="saveAccount">Save account access</button>
   </form>

@@ -1,12 +1,13 @@
 /* Privileged operator tool. Never served to the browser. Dry run unless --apply is supplied. */
 import {readFile} from 'node:fs/promises';
+import {roles,roleLabel} from './public/catalog.mjs';
 import {prepareRelease} from './prepare-release.mjs';
 const [releaseFile,flag,...extra]=process.argv.slice(2);
 if(!releaseFile||extra.length||(flag&&flag!=='--apply'))throw new Error('Usage: node publish-release.mjs release-plan.json [--apply]');
 const args=JSON.parse(await readFile(releaseFile,'utf8'));
 if(typeof args.projectId!=='string'||! /^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(args.projectId))throw new Error('Set an explicit Firebase project ID.');
-if(!args.draftIds||Object.keys(args.draftIds).sort().join(',')!=='cco,ceo,cfo'||Object.values(args.draftIds).some(id=>typeof id!=='string'||!/^[A-Za-z0-9_-]{1,64}$/.test(id))||
- new Set(Object.values(args.draftIds)).size!==3)throw new Error('Provide separate explicit CEO, CFO, and CCO reviewed draft IDs.');
+if(!args.draftIds||Object.keys(args.draftIds).sort().join(',')!==[...roles].sort().join(',')||Object.values(args.draftIds).some(id=>typeof id!=='string'||!/^[A-Za-z0-9_-]{1,64}$/.test(id))||
+ new Set(Object.values(args.draftIds)).size!==roles.length)throw new Error('Provide one distinct, reviewed draft ID for each data-entry department.');
 if(process.env.GCLOUD_PROJECT&&process.env.GCLOUD_PROJECT!==args.projectId)throw new Error('Selected gcloud project does not match the release plan.');
 const {initializeApp,applicationDefault}=await import('firebase-admin/app');
 const {getFirestore,FieldValue}=await import('firebase-admin/firestore');
@@ -17,9 +18,9 @@ await db.runTransaction(async tx=>{
  for(const [role,id] of Object.entries(args.draftIds)){
   const doc=db.collection('executiveDrafts').doc(id);
   const snapshot=await tx.get(doc);
-  if(!snapshot.exists)throw new Error('Missing '+role.toUpperCase()+' draft.');
+  if(!snapshot.exists)throw new Error('Missing '+roleLabel(role)+' draft.');
   const details=await tx.get(doc.collection('rows').limit(51));
-  if(details.docs.some(doc=>doc.id!==doc.data().metric))throw new Error('Metric key mismatch in '+role.toUpperCase()+' draft.');
+  if(details.docs.some(doc=>doc.id!==doc.data().metric))throw new Error('Metric key mismatch in '+roleLabel(role)+' draft.');
   drafts[role]={metadata:snapshot.data(),rows:details.docs.map(d=>d.data())};
  }
  const v=prepareRelease({revision:args.revision,closedThrough:args.closedThrough,drafts});

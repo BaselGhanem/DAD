@@ -1,4 +1,4 @@
-import {groups,roles} from './public/catalog.mjs';
+import {audiences,departments,departmentGroups,roles,roleLabel,version} from './public/catalog.mjs';
 import {verifyRelease} from './public/release-reader.mjs';
 function parseDate(date){
  if(typeof date!=='string'||!/^20\d{2}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/.test(date))throw new Error('Use an ISO close date.');
@@ -21,20 +21,27 @@ export function prepareRelease({revision,closedThrough,drafts}){
  const date=parseDate(closedThrough),month=closedThrough.slice(0,7),year=closedThrough.slice(0,4);
  const quarter=date.getUTCMonth()%3===2?year+'-Q'+(Math.floor(date.getUTCMonth()/3)+1):null;
  const head={revision,closedThrough};
- const releases={};
+ const releases={}, aggregated=Object.fromEntries(audiences.map(a=>[a,{period:null,rows:[]}]));
+ if(!drafts||Object.keys(drafts).length!==roles.length)throw new Error('Provide one reviewed draft per department.');
  for(const role of roles){
-  const draft=drafts[role],d=draft?.metadata;
+  const department=departments[role], draft=drafts[role],d=draft?.metadata;
   if(!d||d.role!==role||d.status!=='reviewed'||typeof d.reviewedBy!=='string'||!d.reviewedAt||
-  d.schema!=='DAD-KPI-1'||d.scenario!=='actual'||d.scope!==(role==='cco'?'COMMERCE':'GROUP'))throw new Error(role.toUpperCase()+' needs a reviewed actuals draft.');
-  if(role==='ceo'?d.period!==year+'-YTD-'+month.slice(-2)&&d.period!==quarter:d.period!==month)throw new Error(role.toUpperCase()+' draft has a different close period.');
-  if(!Array.isArray(draft.rows)||!draft.rows.length||draft.rows.length!==d.count||draft.rows.length>groups[role].length)throw new Error('Draft row count does not match metadata.');
-  const metrics=new Map(groups[role].map(m=>[m.id,m.unit])),seen=new Set();
-  const rows=draft.rows.map(r=>{
-   const valid=rowShape(r,metrics);
+  d.schema!==version||d.scenario!=='actual'||d.scope!==department.scope)throw new Error(roleLabel(role)+' needs a reviewed actuals draft.');
+  if(department.period==='quarterYtd'?d.period!==year+'-YTD-'+month.slice(-2)&&d.period!==quarter:d.period!==month)throw new Error(roleLabel(role)+' draft has a different close period.');
+  const bucket=aggregated[department.audience];
+  if(bucket.period!==null&&bucket.period!==d.period)throw new Error('Reporting periods differ within the '+department.audience.toUpperCase()+' audience. Do not mix quarter and YTD.');
+  bucket.period=d.period;
+  if(!Array.isArray(draft.rows)||!draft.rows.length||draft.rows.length!==d.count||draft.rows.length>departmentGroups[role].length)throw new Error('Draft row count does not match the '+roleLabel(role)+' template.');
+  const metrics=new Map(departmentGroups[role].map(m=>[m.id,m.unit])),seen=new Set(bucket.rows.map(r=>r.metric));
+  for(const row of draft.rows){
+   const valid=rowShape(row,metrics);
    if(seen.has(valid.metric))throw new Error('A draft contains a duplicate metric.');
-   seen.add(valid.metric);return valid;
-  });
-  releases[role]=verifyRelease({audience:role,...head,currency:'USD',period:d.period,scenario:d.scenario,scope:d.scope,rows},role,head);
+   seen.add(valid.metric);bucket.rows.push(valid);
+  }
+ }
+ for(const audience of audiences){
+  const {period,rows}=aggregated[audience];
+  releases[audience]=verifyRelease({audience,...head,currency:'USD',period,scenario:'actual',scope:audience==='cco'?'COMMERCE':'GROUP',rows},audience,head);
  }
  const group=releases.cfo;
  const rows=group.rows.filter(r=>['group_net_revenue','group_gross_profit'].includes(r.metric)).map(r=>({...r,source:'Consolidated Finance'}));

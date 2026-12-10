@@ -1,11 +1,13 @@
 import {writeFile} from 'node:fs/promises';
-import {groups} from './public/catalog.mjs';
+import {departmentGroups as groups,departments,roles,executiveReaders,version} from './public/catalog.mjs';
 const units={};
 for(const [role,metrics] of Object.entries(groups)) {
  units[role]={};
  for(const d of metrics)(units[role][d.unit]??=[]).push(d.id);
 }
 const metricRule=Object.entries(units).flatMap(([role,groups])=>Object.entries(groups).map(([unit,ids])=>`        (role == '${role}' && scale == '${unit}' && key in ${JSON.stringify(ids)})`)).join(' ||\n');
+const monthRoles=roles.filter(role=>departments[role].period==='month');
+const ceoRoles=roles.filter(role=>departments[role].period==='quarterYtd');
 const output=`rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -28,7 +30,7 @@ service cloud.firestore {
         d.keys().hasOnly(['email','active','role','canUpload','updatedAt','updatedBy']) &&
         d.active is bool && d.canUpload is bool && d.email is string && d.email.size() <= 254 &&
         d.email.matches('^[^ @]+@[^ @]+\\\\.[^ @]+$') &&
-        d.role in ['ceo','cfo','cco'] && d.updatedBy == request.auth.uid && d.updatedAt == request.time;
+        d.role in ${JSON.stringify([...roles,...executiveReaders])} && (d.role in ${JSON.stringify(roles)} || d.canUpload == false) && d.updatedBy == request.auth.uid && d.updatedAt == request.time;
     }
     match /executiveAccounts/{uid} {
       allow get: if admin() || (verified() && request.auth.uid == uid && resource.data.email == request.auth.token.email);
@@ -38,16 +40,16 @@ service cloud.firestore {
       allow delete: if false;
     }
     function validPeriod(d) {
-      return d.period is string && ((d.role == 'ceo' && d.period.matches('^20[0-9][0-9]-(Q[1-4]|YTD-(0[1-9]|1[0-2]))$')) ||
-        (d.role in ['cfo','cco'] && d.period.matches('^20[0-9][0-9]-(0[1-9]|1[0-2])$')));
+      return d.period is string && ((d.role in ${JSON.stringify(ceoRoles)} && d.period.matches('^20[0-9][0-9]-(Q[1-4]|YTD-(0[1-9]|1[0-2]))$')) ||
+        (d.role in ${JSON.stringify(monthRoles)} && d.period.matches('^20[0-9][0-9]-(0[1-9]|1[0-2])$')));
     }
     function validDraft(d) {
       return d.keys().hasAll(['uid','role','scope','period','scenario','schema','count','createdAt','status']) &&
         d.keys().hasOnly(['uid','role','scope','period','scenario','schema','count','createdAt','status']) &&
-        d.uid == request.auth.uid && d.role in ['ceo','cfo','cco'] && allowedRole(d.role) &&
-        d.scope == (d.role == 'cco' ? 'COMMERCE' : 'GROUP') &&
+        d.uid == request.auth.uid && d.role in ${JSON.stringify(roles)} && allowedRole(d.role) &&
+        d.scope == (d.role == 'commercial' ? 'COMMERCE' : 'GROUP') &&
         validPeriod(d) && d.scenario in ['actual','budget','prior','forecast','previous_forecast'] &&
-        d.schema == 'DAD-KPI-1' && d.count is int && d.count >= 1 && d.count <= 50 &&
+        d.schema == '${version}' && d.count is int && d.count >= 1 && d.count <= 50 &&
         d.createdAt == request.time && d.status == 'submitted';
     }
     function validMetric(role, key, scale) {
@@ -89,7 +91,7 @@ ${metricRule};
     }
     function canReadAudience(audience) {
       return active() && (myAccount().role == 'admin' ||
-        audience == myAccount().role || (audience == 'finance_reference' && myAccount().role in ['ceo','cfo','cco']));
+        myAccount().role == ('executive_' + audience) || (audience == 'finance_reference' && myAccount().role in ${JSON.stringify(executiveReaders)}));
     }
     match /executivePublished/{audience} {
       // Privileged server writes only. No anonymous dashboard can read a release.

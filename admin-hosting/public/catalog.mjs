@@ -34,30 +34,49 @@ export const groups={
  ]
 };
 Object.values(groups).forEach(Object.freeze);Object.freeze(groups);
-export const roles=['ceo','cfo','cco'];
+export const audiences=Object.freeze(['ceo','cfo','cco']);
+const setDept=(label,audience,section)=>Object.freeze({label,audience,section,
+ period:audience==='ceo'?'quarterYtd':'month',scope:audience==='cco'?'COMMERCE':'GROUP'});
+export const departments=Object.freeze({
+ general_management:setDept('General Management','ceo','General Management'),
+ operations:setDept('Operations','ceo','Operations'),
+ hr:setDept('Human Resources','ceo','HR'),
+ quality_operations:setDept('Quality Operations','ceo','Quality Operations'),
+ scientific:setDept('Scientific & Research','ceo','Scientific'),
+ quality_compliance:setDept('Quality & Compliance','ceo','Quality & Compliance'),
+ business_development:setDept('Business Development','ceo','Business Development'),
+ it:setDept('Information Technology','ceo','IT'),
+ finance:setDept('Finance','cfo',null),
+ commercial:setDept('Commercial','cco',null),
+});
+export const roles=Object.freeze(Object.keys(departments)); // role identifier for a data-entry department
+export const executiveReaders=Object.freeze(audiences.map(a=>'executive_'+a));
+export const departmentGroups=Object.freeze(Object.fromEntries(
+ Object.entries(departments).map(([id,d])=>[id,Object.freeze(groups[d.audience].filter(m=>!d.section||m.section===d.section))])));
+export const roleLabel=role=>departments[role]?.label||(role?.startsWith('executive_')?role.slice(10).toUpperCase()+' reader':role);
 export const scenarios=['actual','budget','prior','forecast','previous_forecast'];
 export const limits={rows:50,maxZip:3*1024*1024,maxXml:2*1024*1024};
 export const headers=['Metric ID','Section','Metric','Unit','Value','Source reference'];
 export const settingsHeaders=['Setting','Value'];
-export const version='DAD-KPI-1';
-const periodPatterns={ceo:/^20[0-9]{2}-(?:Q[1-4]|YTD-(?:0[1-9]|1[0-2]))$/,cfo:/^20[0-9]{2}-(?:0[1-9]|1[0-2])$/,cco:/^20[0-9]{2}-(?:0[1-9]|1[0-2])$/};
+export const version='DAD-DEPT-KPI-2';
+const periodPatterns={quarterYtd:/^20[0-9]{2}-(?:Q[1-4]|YTD-(?:0[1-9]|1[0-2]))$/,month:/^20[0-9]{2}-(?:0[1-9]|1[0-2])$/};
 export function validate(role,config,data) {
  const errors=[],rows=[];
  if(!roles.includes(role)) return {rows,errors:['Unknown reporting workspace.']};
  const configKeys=new Map();
  if(JSON.stringify(config[0])!==JSON.stringify(settingsHeaders))errors.push('Settings sheet headers were changed.');
  for(const row of config.slice(1)){
-  if(row.length>2 || configKeys.has(row[0]) || !['Schema','Workspace','Period','Scenario','Scope'].includes(row[0])) errors.push('Unexpected or repeated row on Settings.');
+  if(row.length>2 || configKeys.has(row[0]) || !['Schema','Department','Period','Scenario','Scope'].includes(row[0])) errors.push('Unexpected or repeated row on Settings.');
   else configKeys.set(row[0],row[1]);
  }
  const period=configKeys.get('Period'), scenario=configKeys.get('Scenario'), scope=configKeys.get('Scope');
- if(configKeys.get('Schema')!==version||configKeys.get('Workspace')!==role.toUpperCase()||configKeys.size!==5)errors.push('This workbook does not match the assigned template.');
- if(typeof period!=='string'||!periodPatterns[role].test(period))errors.push(role==='ceo'?'Use YYYY-Q1 to YYYY-Q4 or YYYY-YTD-MM.':'Use a text period in YYYY-MM format.');
+ if(configKeys.get('Schema')!==version||configKeys.get('Department')!==role||configKeys.size!==5)errors.push('This workbook does not match the assigned template.');
+ if(typeof period!=='string'||!periodPatterns[departments[role].period].test(period))errors.push(departments[role].period==='quarterYtd'?'Use YYYY-Q1 to YYYY-Q4 or YYYY-YTD-MM.':'Use a text period in YYYY-MM format.');
  if(!scenarios.includes(scenario))errors.push('Invalid scenario. Use the listed values on Instructions.');
- if(scope!==(role==='cco'?'COMMERCE':'GROUP'))errors.push('Scope is not valid for this workspace.');
+ if(scope!==departments[role].scope)errors.push('Scope is not valid for this workspace.');
  if(JSON.stringify(data[0])!==JSON.stringify(headers))errors.push('KPI Input headers were changed.');
  if(data.length-1>limits.rows)errors.push('Workbook exceeds the input row limit.');
- const definitions=new Map(groups[role].map(x=>[x.id,x])),seen=new Set();
+ const definitions=new Map(departmentGroups[role].map(x=>[x.id,x])),seen=new Set();
  for(const [idx, row] of data.slice(1).entries()){
   const [id,section,label,unit,val,source]=row, def=definitions.get(id), line=idx+2;
   if(row.length>6||!def||def.section!==section||def.label!==label||def.unit!==unit){errors.push('Row '+line+': identifier or template metadata changed.');continue;}

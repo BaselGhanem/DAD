@@ -8,20 +8,21 @@ const {chromium}=require('playwright');
  await page.getByText('Workspace is not connected yet.').waitFor();
  assert.equal(await page.locator('#editor').isVisible(),false);
  assert.equal(await page.locator('#adminPanel').isVisible(),false);
+ assert.equal(await page.locator('#release').isVisible(),false);
  const result=await page.evaluate(async()=>{
   const {readWorkbook}=await import('/workbook.mjs');
-  const {validate}=await import('/catalog.mjs');
+  const {validate,roles}=await import('/catalog.mjs');
   const answers=[];
-  for(const role of ['ceo','cfo','cco']){
+  for(const role of roles){
    const file=new File([await (await fetch('/'+role+'-filled.xlsx')).arrayBuffer()],role+'.xlsx');
    const parsed=await readWorkbook(file);
    answers.push([role,validate(role,parsed.settings,parsed.data).errors,validate(role,parsed.settings,parsed.data).rows[0].value]);
   }
-  try{await readWorkbook(new File([await (await fetch('/cfo-formula.xlsx')).arrayBuffer()],'bad.xlsx'));answers.push('formula accepted');}
+  try{await readWorkbook(new File([await (await fetch('/finance-formula.xlsx')).arrayBuffer()],'bad.xlsx'));answers.push('formula accepted');}
   catch(e){answers.push(e.message.includes('Formulas are not allowed'));}
   return answers;
  });
- assert.deepEqual(result,[['ceo',[],12],['cfo',[],12],['cco',[],12],true]);
+ assert.deepEqual(result,[...['general_management','operations','hr','quality_operations','scientific','quality_compliance','business_development','it','finance','commercial'].map(id=>[id,[],12]),true]);
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/firebase-config.mjs',r=>r.fulfill({contentType:'application/javascript',body:'export const firebaseConfig={apiKey:"demo",authDomain:"example.firebaseapp.com",projectId:"demo-executive",appId:"demo"};'}));
@@ -33,7 +34,7 @@ const {chromium}=require('playwright');
   if(s==='firebase-firestore.js') body=`
    export const getFirestore=()=>({});
    export const doc=(...args)=>args.at(-1).startsWith('group_')?args.at(-1):args.slice(1).join('/');
-   export const getDocFromServer=async ref=>({data:()=>ref.includes('executiveAccounts')?{role:'cfo',email:'editor@example.test',active:true,canUpload:true}:null});
+   export const getDocFromServer=async ref=>({data:()=>ref.includes('executiveAccounts')?{role:'finance',email:'editor@example.test',active:true,canUpload:true}:null});
    export const collection=(...a)=>a; export const query=(...a)=>a;
    export const where=(...a)=>a; export const orderBy=(...a)=>a; export const limit=(...a)=>a;
    export const serverTimestamp=()=>42;
@@ -45,6 +46,7 @@ const {chromium}=require('playwright');
  await page.reload();
  await page.getByText('Secure workspace connected.').waitFor();
  assert.equal(await page.locator('#adminPanel').isVisible(),false);
+ assert.equal(await page.locator('#release').isVisible(),false);
  await page.locator('#workbook').setInputFiles(process.argv[2]);
  await page.getByRole('button',{name:'Submit private draft'}).waitFor();
  assert.equal(await page.evaluate(()=>globalThis.__writes),undefined);
@@ -53,6 +55,6 @@ const {chromium}=require('playwright');
  assert.equal(await page.evaluate(()=>globalThis.__committed),true);
  assert.equal(await page.evaluate(()=>globalThis.__writes.length),2);
  assert.deepEqual(errors,[]);
- console.log('Browser gating, all three Excel round trips, formula rejection, and dry Firebase submission passed.');
+ console.log('Browser gating, all ten department Excel round trips, formula rejection, and dry Firebase submission passed.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

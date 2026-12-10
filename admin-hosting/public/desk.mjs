@@ -1,5 +1,5 @@
 import {firebaseConfig} from './firebase-config.mjs';
-import {groups,roles,version,validate} from './catalog.mjs';
+import {groups,roles,departments,departmentGroups,audiences,executiveReaders,roleLabel,version,validate} from './catalog.mjs';
 import {readLatestRelease} from './release-reader.mjs';
 import {downloadTemplate,readWorkbook} from './workbook.mjs';
 const $=id=>document.getElementById(id);
@@ -24,16 +24,19 @@ function reset(){
  profile=user=null;resetImport();show('release',false);$('releaseResults').replaceChildren();show('editor',false);show('history',false);show('adminPanel',false);
  $('draftQueue').replaceChildren();$('draftDetail').replaceChildren();$('accounts').replaceChildren();$('accountForm').reset();
 }
-const isEditor=()=>profile?.role==='admin'||profile?.canUpload===true;
+const isEditor=()=>profile?.role==='admin'||(roles.includes(profile?.role)&&profile?.canUpload===true);
 function setEditor(){
- const opts=profile.role==='admin'?roles:[profile.role];
- $('workspace').replaceChildren(...opts.map(x=>{const o=el('option',x.toUpperCase());o.value=x;return o;}));
- $('roleBadge').textContent=profile.role==='admin'?'Administrator · all workspaces':profile.role.toUpperCase();
-
- $('releaseRole').replaceChildren(...opts.map(x=>{const o=el('option',x.toUpperCase());o.value=x;return o;}));
- show('release',true);show('releaseRoleControl',profile.role==='admin');
- show('editor',isEditor());show('history',isEditor());show('adminPanel',profile.role==='admin');
- $('historyTitle').textContent=profile.role==='admin'?'Recent submissions':'My recent submissions';
+ const role=profile.role,isAdmin=role==='admin';
+ const option=(value,label)=>{const o=el('option',label);o.value=value;return o;};
+ const opts=isAdmin?roles:roles.includes(role)?[role]:[];
+ $('workspace').replaceChildren(...opts.map(x=>option(x,roleLabel(x))));
+ const reportOpts=isAdmin?audiences:executiveReaders.includes(role)?[role.slice(10)]:[];
+ $('releaseRole').replaceChildren(...reportOpts.map(x=>option(x,x.toUpperCase())));
+ $('roleBadge').textContent=isAdmin?'Administrator · all departments':roleLabel(role);
+ $('accountRole').replaceChildren(...[...roles,...executiveReaders].map(x=>option(x,roleLabel(x))));
+ show('release',reportOpts.length>0);show('releaseRoleControl',isAdmin);
+ show('editor',isEditor());show('history',isEditor());show('adminPanel',isAdmin);
+ $('historyTitle').textContent=isAdmin?'Recent department submissions':'My recent department submissions';
 }
 async function connect(){
  if(!['apiKey','authDomain','projectId','appId'].every(k=>firebaseConfig[k]?.trim())){
@@ -57,12 +60,12 @@ async function connect(){
     const doc=await f.getDocFromServer(f.doc(db,'executiveAccounts',record.uid));
     if(!same(record,s))return;
     const account=doc.data();
-    if(!account?.active||account.email!==record.email||![...roles,'admin'].includes(account.role)){
+    if(!account?.active||account.email!==record.email||![...roles,...executiveReaders,'admin'].includes(account.role)){
      status('Access has not been granted for this account. Contact your workspace administrator.',true);return;
     }
     user=record;profile=account;setEditor();
-    status(isEditor()?'Secure workspace connected. No report values are visible to anonymous users.':'Signed in successfully. This account is not authorized to submit drafts.');
-    void loadRelease();
+    status(isEditor()?'Secure workspace connected. No report values are visible to anonymous users.':executiveReaders.includes(profile.role)?'Secure executive reader connected. This account cannot submit drafts.':'Signed in successfully. This account is not authorized to submit drafts.');
+    if(profile.role==='admin'||executiveReaders.includes(profile.role))void loadRelease();
     if(isEditor())void loadDrafts();
     if(profile.role==='admin')void loadAccounts();
    } catch {if(same(record,s))status('This signed-in account does not have workspace access, or verification is temporarily unavailable. Contact your administrator if this persists.',true);}
@@ -77,10 +80,10 @@ $('workspace').addEventListener('change',resetImport);
 $('download').addEventListener('click',()=>{
  if(!isEditor()) return;
  const role=$('workspace').value,url=URL.createObjectURL(downloadTemplate(role)),link=el('a');
- link.href=url;link.download='DAD-'+role.toUpperCase()+'-KPI-Template.xlsx';link.click();setTimeout(()=>URL.revokeObjectURL(url),15000);
+ link.href=url;link.download='DAD-'+role+'-KPI-Template.xlsx';link.click();setTimeout(()=>URL.revokeObjectURL(url),15000);
 });
 function renderRows(body,rows,role){
- const labels=new Map(groups[role].map(x=>[x.id,x.label]));
+ const labels=new Map((departmentGroups[role]??groups[role]??[]).map(x=>[x.id,x.label]));
  body.replaceChildren(...rows.map(({metric,value,source,unit})=>{
   const tr=el('tr');tr.append(el('td',labels.get(metric)||metric),el('td',values.format(value)),el('td',unit),el('td',source));return tr;
  }));
@@ -100,7 +103,7 @@ $('workbook').addEventListener('change',async event=>{
   preview={...result,role,draftId:crypto.randomUUID()};
   const {period,scenario,scope,rows}=result;
   $('importStatus').textContent='Preview ready. No cloud data has been written.';
-  $('previewLabel').textContent=[role.toUpperCase(),period,scenario,scope,countFmt.format(rows.length)+' KPI rows'].join(' · ');
+  $('previewLabel').textContent=[roleLabel(role),period,scenario,scope,countFmt.format(rows.length)+' KPI rows'].join(' · ');
   renderRows($('previewRows'),rows,role);show('preview',true);
  }catch(e){
   if(request!==importRevision||s!==session)return;
@@ -144,7 +147,7 @@ async function loadDrafts(){
   queue.replaceChildren(...docs.docs.map(d=>{
    const x=d.data();
    const when=x.createdAt?.toDate?.().toLocaleString()||'Date unavailable';
-   return button([x.role.toUpperCase(),x.period,x.scenario,x.status,when].join(' · '),()=>void viewDraft(d.id,x));
+   return button([roleLabel(x.role),x.period,x.scenario,x.status,when].join(' · '),()=>void viewDraft(d.id,x));
   }));
  } catch(e){if(same(u,s))queue.textContent=fail(e);}
 }
@@ -156,7 +159,7 @@ async function viewDraft(id,header){
   const result=await f.getDocsFromServer(f.collection(ref,'rows'));
   if(!same(u,s))return;
   const rows=result.docs.map(d=>d.data()),consistent=rows.length===header.count&&rows.length>0;
-  const h=el('p',[header.role.toUpperCase(),header.period,header.scenario,rows.length+' rows',header.status].join(' · '),'pill');
+  const h=el('p',[roleLabel(header.role),header.period,header.scenario,rows.length+' rows',header.status].join(' · '),'pill');
   const body=el('tbody'), table=el('table'),head=el('thead'),r=el('tr'), wrap=el('div',undefined,'overflow');
   r.append(...['Metric','Value','Unit','Source'].map(t=>el('th',t)));head.append(r);table.append(head,body);wrap.append(table);
   area.replaceChildren(h,wrap);renderRows(body,rows,header.role);
@@ -179,6 +182,7 @@ async function reviewDraft(ref,state,actions){
   if(same(u,s)){status('Review saved. Public dashboards are unchanged.');await loadDrafts();}
  }catch(e){if(same(u,s)){status(fail(e),true);buttons.forEach(b=>b.disabled=false);}}
 }
+$('accountRole').addEventListener('change',()=>{ const readOnly=executiveReaders.includes($('accountRole').value);$('allowUpload').disabled=readOnly;if(readOnly)$('allowUpload').checked=false; });
 async function loadAccounts(){
  const s=session,u=user,area=$('accounts');
  area.textContent='Loading access list…';
@@ -189,19 +193,19 @@ async function loadAccounts(){
   if(!entries.length){area.textContent='No editor accounts configured.';return;}
   area.replaceChildren(...entries.map(d=>{
    const x=d.data();
-   return button(x.email+' · '+x.role.toUpperCase()+' · '+(x.active?(x.canUpload?'Can submit':'Read only'):'Inactive'),()=>{
-    $('uid').value=d.id;$('email').value=x.email;$('accountRole').value=x.role.toUpperCase();$('allowUpload').checked=x.canUpload;$('accountActive').checked=x.active;$('uid').focus();
+   return button(x.email+' · '+roleLabel(x.role)+' · '+(x.active?(x.canUpload?'Can submit':'Read only'):'Inactive'),()=>{
+    $('uid').value=d.id;$('email').value=x.email;$('accountRole').value=x.role;$('allowUpload').checked=x.canUpload;$('allowUpload').disabled=executiveReaders.includes(x.role);$('accountActive').checked=x.active;$('uid').focus();
    });
   }));
  }catch(e){if(same(u,s))area.textContent=fail(e);}
 }
 $('accountForm').addEventListener('submit',async e=>{
  e.preventDefault();if(profile?.role!=='admin')return;
- const u=user,s=session,uid=$('uid').value.trim(),email=$('email').value.trim(),role=$('accountRole').value.toLowerCase();
- if(!/^[A-Za-z0-9_-]{1,128}$/.test(uid)||uid===u.uid||!roles.includes(role)){$('accountStatus').textContent='Enter another account’s exact Firebase UID and an allowed role.';return;}
+ const u=user,s=session,uid=$('uid').value.trim(),email=$('email').value.trim(),role=$('accountRole').value;
+ if(!/^[A-Za-z0-9_-]{1,128}$/.test(uid)||uid===u.uid||![...roles,...executiveReaders].includes(role)){$('accountStatus').textContent='Enter another account’s exact Firebase UID and an allowed role.';return;}
  $('saveAccount').disabled=true;
  try{
-  await f.setDoc(f.doc(db,'executiveAccounts',uid),{email,role,active:$('accountActive').checked,canUpload:$('allowUpload').checked,updatedBy:u.uid,updatedAt:f.serverTimestamp()});
+  await f.setDoc(f.doc(db,'executiveAccounts',uid),{email,role,active:$('accountActive').checked,canUpload:roles.includes(role)&&$('allowUpload').checked,updatedBy:u.uid,updatedAt:f.serverTimestamp()});
   if(same(u,s)){$('accountStatus').textContent='Access saved. Nothing has been e-mailed.';await loadAccounts();}
  }catch(ex){if(same(u,s))$('accountStatus').textContent=fail(ex);}
  finally{$('saveAccount').disabled=false;}
@@ -211,7 +215,7 @@ let releaseRead=0;
 $('refreshRelease').addEventListener('click',()=>void loadRelease());
 $('releaseRole').addEventListener('change',()=>void loadRelease());
 async function loadRelease(){
- if(!profile)return;
+ if(!profile||!(profile.role==='admin'||executiveReaders.includes(profile.role)))return;
  const u=user,s=session,t=++releaseRead,role=$('releaseRole').value;
  const host=$('releaseResults');host.textContent='Checking for a published release…';
  const current=()=>same(u,s)&&t===releaseRead;
