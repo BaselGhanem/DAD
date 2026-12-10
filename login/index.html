@@ -1,6 +1,208 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0a1522"><title>Executive Data Desk | Demo Sign-in</title><style>:root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:#0a1522;color:#f3f8fa;--sub:#a9bdc9;--mint:#82e9d1}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;padding:clamp(18px,4.4vw,66px);background:radial-gradient(ellipse at 20% 26%,#15434c,transparent 52%),radial-gradient(ellipse at 85% 100%,#132b46,transparent 60%),#0a1522}header,footer,main{width:min(1070px,100%);margin-inline:auto}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:11px;font-weight:700;color:#fff;text-decoration:none}.mark{border:1px solid #73c4bc;color:#acf3e0;font-size:12px;letter-spacing:.1em;border-radius:12px;width:44px;height:44px;display:grid;place-items:center}.back,footer{font-size:.86rem;color:var(--sub)}main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:center;gap:clamp(25px,6vw,85px);padding-block:clamp(34px,8vh,95px)}.eyebrow{font-size:.75rem;font-weight:750;letter-spacing:.14em;text-transform:uppercase;color:var(--mint);margin:0 0 13px}h1{font-size:clamp(2.5rem,6.6vw,5.65rem);line-height:.99;letter-spacing:-.075em;margin:0 0 19px}h1 span{color:#8ce9d7}h2{font-size:1.83rem;line-height:1.12;letter-spacing:-.035em;margin:0 0 9px}.intro,.caption{color:var(--sub);margin:0;max-width:42ch}.roles{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0 0;padding:0;list-style:none}.roles li{border:1px solid #39616a;border-radius:999px;padding:6px 11px;font-size:.77rem;color:#daeded}.surface{border:1px solid #385261;border-radius:26px;padding:clamp(20px,4vw,40px);background:linear-gradient(152deg,#203847,#112433 78%);box-shadow:0 24px 70px #060d1655}.hint{margin:23px 0 15px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#122f38;border-radius:12px;color:#cfede9;border:1px solid #3d6b71}.hint code{font-size:1rem;font-weight:800;color:#9efbe3;letter-spacing:.16em}.label{display:block;margin-bottom:6px;font-size:.87rem;font-weight:650}input{background:#101e2b;border:1px solid #597582;border-radius:11px;width:100%;min-height:51px;color:#fff;padding:12px;font:inherit}input[aria-invalid=true]{border-color:#ffa3a1}.button{display:block;text-align:center;min-height:49px;width:100%;border:0;border-radius:11px;background:#8ce9d7;color:#092629;font:inherit;font-weight:750;padding:11px 13px;text-decoration:none;cursor:pointer}.button:hover{background:#abf4e1}.secondary{background:transparent;color:#d6ebec;border:1px solid #597582;margin-top:10px}.secondary:hover{background:#2d4a53}a:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid #e0fff5;outline-offset:4px}.error{color:#ffc3bf;font-size:.87rem;min-height:27px;margin:6px 0 0}.small{font-size:.8rem;color:var(--sub);margin:14px 0 0}.success{color:var(--mint);font-weight:750;margin:0 0 8px}.preview-copy{margin-bottom:22px}footer{border-top:1px solid #354d59;padding-top:14px}@media(max-width:720px){main{grid-template-columns:1fr;gap:25px}.roles{margin-top:15px}}</style></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; connect-src 'none';"><meta name="theme-color" content="#0a1522"><title>Executive Data Desk | Demo Sign-in</title><style>:root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:#0a1522;color:#f3f8fa;--sub:#a9bdc9;--mint:#82e9d1}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;padding:clamp(18px,4.4vw,66px);background:radial-gradient(ellipse at 20% 26%,#15434c,transparent 52%),radial-gradient(ellipse at 85% 100%,#132b46,transparent 60%),#0a1522}header,footer,main{width:min(1070px,100%);margin-inline:auto}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:11px;font-weight:700;color:#fff;text-decoration:none}.mark{border:1px solid #73c4bc;color:#acf3e0;font-size:12px;letter-spacing:.1em;border-radius:12px;width:44px;height:44px;display:grid;place-items:center}.back,footer{font-size:.86rem;color:var(--sub)}main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:center;gap:clamp(25px,6vw,85px);padding-block:clamp(34px,8vh,95px)}.eyebrow{font-size:.75rem;font-weight:750;letter-spacing:.14em;text-transform:uppercase;color:var(--mint);margin:0 0 13px}h1{font-size:clamp(2.5rem,6.6vw,5.65rem);line-height:.99;letter-spacing:-.075em;margin:0 0 19px}h1 span{color:#8ce9d7}h2{font-size:1.83rem;line-height:1.12;letter-spacing:-.035em;margin:0 0 9px}.intro,.caption{color:var(--sub);margin:0;max-width:42ch}.roles{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0 0;padding:0;list-style:none}.roles li{border:1px solid #39616a;border-radius:999px;padding:6px 11px;font-size:.77rem;color:#daeded}.surface{border:1px solid #385261;border-radius:26px;padding:clamp(20px,4vw,40px);background:linear-gradient(152deg,#203847,#112433 78%);box-shadow:0 24px 70px #060d1655}.hint{margin:23px 0 15px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#122f38;border-radius:12px;color:#cfede9;border:1px solid #3d6b71}.hint code{font-size:1rem;font-weight:800;color:#9efbe3;letter-spacing:.16em}.label{display:block;margin-bottom:6px;font-size:.87rem;font-weight:650}input{background:#101e2b;border:1px solid #597582;border-radius:11px;width:100%;min-height:51px;color:#fff;padding:12px;font:inherit}input[aria-invalid=true]{border-color:#ffa3a1}.button{display:block;text-align:center;min-height:49px;width:100%;border:0;border-radius:11px;background:#8ce9d7;color:#092629;font:inherit;font-weight:750;padding:11px 13px;text-decoration:none;cursor:pointer}.button:hover{background:#abf4e1}.secondary{background:transparent;color:#d6ebec;border:1px solid #597582;margin-top:10px}.secondary:hover{background:#2d4a53}a:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid #e0fff5;outline-offset:4px}.error{color:#ffc3bf;font-size:.87rem;min-height:27px;margin:6px 0 0}.small{font-size:.8rem;color:var(--sub);margin:14px 0 0}.success{color:var(--mint);font-weight:750;margin:0 0 8px}.preview-copy{margin-bottom:22px}footer{border-top:1px solid #354d59;padding-top:14px}@media(max-width:720px){main{grid-template-columns:1fr;gap:25px}.roles{margin-top:15px}}select{width:100%;background:#101e2b;color:#fff;border:1px solid #597582;border-radius:11px;min-height:51px;padding:10px;font:inherit;margin-bottom:15px}select:focus-visible{outline:3px solid #e0fff5;outline-offset:4px}.password{display:grid;grid-template-columns:1fr auto;gap:8px}.eye{background:#132f39;color:var(--mint);border:1px solid #597582;border-radius:11px;padding:0 14px;cursor:pointer}.eye svg{display:block;width:22px;height:22px}.eye[aria-pressed=true]{background:#2d4a53;color:white}body.signed main{grid-template-columns:1fr;align-content:start;padding-top:32px}body.signed .hero-login{display:none}.desk-top,.tools{display:flex;justify-content:space-between;align-items:center;gap:13px;flex-wrap:wrap}.desk-top .button,.tools .button{width:auto;margin:0}.desk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:13px;margin-top:19px}.department{background:#132734;border:1px solid #3c5865;border-radius:16px;padding:17px;min-width:0}.department h3{margin:4px 0}.department .small{margin:6px 0 13px;overflow-wrap:anywhere}.dept-mark{color:var(--mint);font:700 .75rem system-ui;letter-spacing:.12em}.desk-tools{display:grid;gap:8px}.desk-tools .button{margin:0;min-height:44px;font-size:.86rem}.reset-action{border-color:#bb827e;color:#ffd1ca}.desk-tools :disabled{opacity:.6;cursor:wait}.feedback{margin:12px 0 0;color:var(--mint);min-height:24px}.feedback[data-error]{color:#ffc3bf}.notice{font-size:.84rem;color:var(--sub);border-left:3px solid #61c5b4;padding-left:10px;max-width:80ch}.confirm-note{padding:0 5px}.modal{color:#f3f8fa;background:#172d3b;border:1px solid #597582;border-radius:20px;width:min(465px,calc(100% - 30px));padding:25px}.modal::backdrop{background:#050c17c9}.modal .tools{justify-content:flex-end}.modal .tools .button{flex:1}</style></head>
 <body><header><a class="brand" href="../"><span class="mark" aria-hidden="true">DAD</span> Dar Al Dawa</a><a class="back" href="../">← Executive portal</a></header>
-<main><section aria-labelledby="page-title"><p class="eyebrow">Executive reporting workspace</p><h1 id="page-title">Executive<br>Data <span>Desk.</span></h1><p class="intro">One place for teams to prepare department inputs for executive reporting.</p><ul class="roles" aria-label="Workspace areas"><li>Finance</li><li>Commercial</li><li>Department reporting</li></ul></section>
-<section class="surface" id="gate" aria-labelledby="sign-in"><p class="eyebrow">Demo access</p><h2 id="sign-in">Welcome back.</h2><p class="caption">Enter the demo password to preview the contributor experience.</p><p class="hint"><span>Demo password</span><code id="hint">DAD2026</code></p><form id="access"><label for="code" class="label">Password</label><input id="code" type="password" maxlength="32" autocomplete="off" autocapitalize="none" spellcheck="false" required aria-describedby="hint message"><p class="error" id="message" role="alert"></p><button class="button" type="submit">Sign in to preview →</button></form><p class="small">Preview only. Do not enter your company password.</p><noscript><p class="small">Turn on JavaScript to try the demo, or <a href="../templates/">open the blank Excel templates</a>.</p></noscript></section>
-<section class="surface" id="preview" aria-labelledby="welcome" hidden><p class="success">✓ Demo access granted</p><h2 id="welcome" tabindex="-1">Your reporting workspace.</h2><p class="caption preview-copy">Explore the blank templates by department. This preview does not accept uploads or connect to company data.</p><a class="button" href="../templates/">Explore department templates →</a><button id="reset" type="button" class="button secondary">Back to sign-in</button></section></main><footer>Dar Al Dawa · Executive reporting</footer><script>(()=>{const get=id=>document.getElementById(id),form=get('access'),field=get('code'),err=get('message'),preview=get('preview'),gate=get('gate'),title=get('welcome');form.addEventListener('submit',event=>{event.preventDefault();if(field.value.trim()!==get('hint').textContent){err.textContent='That code does not match. Use the code shown above.';field.setAttribute('aria-invalid','true');field.focus();return;}field.value='';field.removeAttribute('aria-invalid');err.textContent='';gate.hidden=true;preview.hidden=false;title.focus();});get('reset').addEventListener('click',()=>{preview.hidden=true;gate.hidden=false;field.focus();});field.addEventListener('input',()=>{err.textContent='';field.removeAttribute('aria-invalid');});})();</script></body></html>
+<main><section class="hero-login" aria-labelledby="page-title"><p class="eyebrow">Executive reporting workspace</p><h1 id="page-title">Executive<br>Data <span>Desk.</span></h1><p class="intro">One place for teams to prepare department inputs for executive reporting.</p><ul class="roles" aria-label="Workspace areas"><li>Finance</li><li>Commercial</li><li>Department reporting</li></ul></section>
+<section class="surface" id="gate" aria-labelledby="sign-in"><p class="eyebrow">Demo access</p><h2 id="sign-in">Welcome back.</h2><p class="caption">Choose the department representative or sign in as the demo administrator.</p><p class="hint"><span>Demo password</span><code id="hint">DAD2026</code></p><form id="access"><label for="identity" class="label">Demo user</label><select id="identity" required><option value="">Select a user</option><optgroup id="representatives" label="Department representatives"></optgroup><optgroup label="Administration"><option value="admin">Administrator · All departments</option></optgroup></select><label for="code" class="label">Password</label><div class="password"><input id="code" type="password" maxlength="32" autocomplete="off" autocapitalize="none" spellcheck="false" required aria-describedby="hint message"><button class="eye" id="eye" type="button" aria-label="Show password" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/><path id="eye-slash" d="M4 4l16 16" hidden/></svg></button></div><p class="error" id="message" role="alert"></p><button class="button" type="submit">Sign in to preview →</button></form><p class="small">Preview only. Do not enter your company password.</p><noscript><p class="small">Turn on JavaScript to try the demo, or <a href="../templates/">open the blank Excel templates</a>.</p></noscript></section>
+<section class="surface" id="preview" aria-labelledby="welcome" hidden><div class="desk-top"><div><p class="eyebrow" id="role"></p><h2 id="welcome" tabindex="-1"></h2></div><div class="tools"><button class="button secondary reset-action" type="button" id="reset">Reset uploads</button><button class="button secondary" type="button" id="signout">Sign out</button></div></div><p class="notice">Use sample files only. Files stay in this browser profile and do not update the executive dashboards. These demo roles are not real access control.</p><p id="feedback" class="feedback" role="status" aria-live="polite"></p><div class="desk-grid" id="workbooks"></div></section></main><dialog class="modal" id="confirm" aria-labelledby="confirm-title"><form method="dialog"><p class="eyebrow">Local demo data</p><h2 id="confirm-title">Reset uploads?</h2><p class="confirm-note">This removes the saved workbooks from this browser only. Blank templates and files on your device are not changed.</p><div class="tools"><button class="button secondary" value="cancel" autofocus>Cancel</button><button class="button" value="reset">Reset uploads</button></div></form></dialog><footer>Dar Al Dawa · Executive reporting</footer><script>
+"use strict";
+const departments=[{"id":"finance","code":"FIN","count":"9 input metrics","name":"Finance"},{"id":"commercial","code":"COM","count":"12 input metrics","name":"Commercial"},{"id":"general_management","code":"GM","count":"4 input metrics","name":"General Management"},{"id":"operations","code":"OPS","count":"4 input metrics","name":"Operations"},{"id":"hr","code":"HR","count":"4 input metrics","name":"Human Resources"},{"id":"quality_operations","code":"QO","count":"5 input metrics","name":"Quality Operations"},{"id":"scientific","code":"SCI","count":"5 input metrics","name":"Scientific & Research"},{"id":"quality_compliance","code":"QA","count":"4 input metrics","name":"Quality & Compliance"},{"id":"business_development","code":"BD","count":"4 input metrics","name":"Business Development"},{"id":"it","code":"IT","count":"5 input metrics","name":"Information Technology"}];
+
+const $=id=>document.getElementById(id);
+const field=$('code'), who=$('identity'), grid=$('workbooks'), note=$('feedback'), dialog=$('confirm');
+const byId=new Map(departments.map(d=>[d.id,d]));
+const maxFile=10*1024*1024, maxXml=2*1024*1024;
+let session='', dbPromise, busy=false;
+function el(tag,text,cls){const n=document.createElement(tag); if(text)n.textContent=text;if(cls)n.className=cls;return n;}
+for(const d of departments){const o=el('option',d.name+' · Representative');o.value=d.id;$('representatives').append(o);}
+function status(message,error=false){note.textContent=message;note.toggleAttribute('data-error',error);}
+function hidePassword(show=false){field.type=show?'text':'password';$('eye').setAttribute('aria-pressed',String(show));$('eye').setAttribute('aria-label',show?'Hide password':'Show password');$('eye-slash').hidden=!show;}
+$('eye').onclick=()=>hidePassword(field.type==='password');
+function openDb(){
+  return dbPromise??=new Promise((resolve,reject)=>{
+    const request=indexedDB.open('dad-executive-local-demo',1);
+    request.onupgradeneeded=()=>request.result.createObjectStore('workbooks',{keyPath:'dept'});
+    request.onsuccess=()=>{request.result.onversionchange=()=>{request.result.close();dbPromise=null;};resolve(request.result);};
+    request.onerror=()=>reject(request.error);
+  }).catch(error=>{dbPromise=null;throw error;});
+}
+async function db(mode,change){
+  const connection=await openDb();
+  return new Promise((resolve,reject)=>{
+    const t=connection.transaction('workbooks',mode);
+    const req=change(t.objectStore('workbooks'));
+    t.oncomplete=()=>resolve(req.result);
+    t.onabort=t.onerror=()=>reject(t.error||req.error);
+  });
+}
+function allowed(id){return byId.has(id)&&(session==='admin'||id===session);}
+function zipDirectory(buffer){
+  const bytes=new Uint8Array(buffer), view=new DataView(buffer);
+  const u16=p=>view.getUint16(p,true), u32=p=>view.getUint32(p,true);
+  const decoder=new TextDecoder('utf-8',{fatal:true});
+  let end=bytes.length-22;
+  while(end>=Math.max(0,bytes.length-65557)&&(u32(end)!==0x06054b50||end+22+u16(end+20)!==bytes.length))end--;
+  if(end<Math.max(0,bytes.length-65557)||u16(end+4)||u16(end+6)||u16(end+8)!==u16(end+10))throw Error('Choose a valid Excel .xlsx workbook.');
+  let cursor=u32(end+16);
+  const count=u16(end+10), entries=new Map();
+  if(count>1024 || cursor+u32(end+12)!==end)throw Error('Unsupported Excel archive.');
+  for(let i=0;i<count;i++){
+    if(cursor+46>end||u32(cursor)!==0x02014b50)throw Error('Invalid Excel archive.');
+    const n=u16(cursor+28), x=u16(cursor+30), c=u16(cursor+32), next=cursor+46+n+x+c;
+    if(next>end)throw Error('Invalid Excel archive.');
+    const name=decoder.decode(bytes.subarray(cursor+46,cursor+46+n));
+    if(entries.has(name))throw Error('Invalid duplicate Excel entry.');
+    entries.set(name,{offset:u32(cursor+42),length:u32(cursor+20),size:u32(cursor+24),method:u16(cursor+10),flags:u16(cursor+8)});
+    cursor=next;
+  }
+  if(cursor!==end)throw Error('Invalid Excel archive.');
+  return async function read(name,optional=false){
+    const info=entries.get(name);
+    if(!info&&optional)return null;
+    if(!info)throw Error('The workbook is missing its reporting sheets.');
+    const {offset,length,size,method,flags}=info;
+    if(size>maxXml||offset+30>end||(flags&1)||u32(offset)!==0x04034b50||u16(offset+8)!==method)throw Error('Unsupported Excel sheet.');
+    const p=offset+30+u16(offset+26)+u16(offset+28);
+    if(p+length>end)throw Error('Invalid Excel sheet data.');
+    const data=bytes.subarray(p,p+length);
+    if(method===0&&length===size)return decoder.decode(data);
+    if(method!==8)throw Error('Unsupported Excel compression.');
+    let inflate;
+    try{inflate=new DecompressionStream('deflate-raw');}
+    catch{throw Error('Open this page in a current Chrome, Edge, Firefox or Safari to import workbooks.');}
+    const reader=new Blob([data]).stream().pipeThrough(inflate).getReader();
+    let total=0, result='';
+    try{
+      for(;;){const {done,value}=await reader.read();if(done)break;
+        total+=value.byteLength;if(total>size||total>maxXml)throw Error('The Excel sheet is too large.');
+        result+=decoder.decode(value,{stream:true});
+      }
+      if(total!==size)throw Error('The Excel sheet could not be read.');
+      return result+decoder.decode();
+    }finally{await reader.cancel().catch(()=>{});reader.releaseLock();}
+  };
+}
+function xml(source){
+  if(!source||/<!DOCTYPE|<!ENTITY/i.test(source)) throw Error('Invalid workbook document.');
+  const doc=new DOMParser().parseFromString(source,'application/xml');
+  if(doc.getElementsByTagNameNS('*','parsererror').length)throw Error('The Excel sheet could not be read.');
+  return doc;
+}
+const tags=(n,k)=>Array.from(n.getElementsByTagNameNS('*',k));
+async function inspect(file){
+  if(!/\.xlsx$/i.test(file.name)||file.size>maxFile||file.size<22)throw Error('Choose an .xlsx workbook up to 10 MB.');
+  const read=zipDirectory(await file.arrayBuffer());
+  const [work,rels,strings]=await Promise.all([read('xl/workbook.xml'),read('xl/_rels/workbook.xml.rels'),read('xl/sharedStrings.xml',true)]);
+  const sheets=tags(xml(work),'sheet');
+  const relationships=tags(xml(rels),'Relationship');
+  function path(label){
+    const sheet=sheets.find(n=>n.getAttribute('name')===label);
+    if(!sheet)throw Error('Download an official department template with Settings and KPI Input sheets.');
+    const rid=sheet.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')||sheet.getAttribute('r:id');
+    const rel=relationships.find(n=>n.getAttribute('Id')===rid);
+    const target=rel?.getAttribute('Target')||'';
+    if(rel?.getAttribute('TargetMode')==='External'||!/^\/?(?:xl\/)?worksheets\/[a-z0-9_-]+\.xml$/i.test(target))throw Error('Invalid workbook sheet link.');
+    const clean=target.replace(/^\//,'');return clean.startsWith('xl/')?clean:'xl/'+clean;
+  }
+  const settings=xml(await read(path('Settings')));
+  const shared=strings?tags(xml(strings),'si').map(n=>tags(n,'t').map(t=>t.textContent).join('')):[];
+  function val(ref){
+    const cell=tags(settings,'c').find(n=>n.getAttribute('r')===ref);
+    if(!cell||tags(cell,'f').length)return '';
+    const raw=tags(cell,'v')[0]?.textContent;
+    if(cell.getAttribute('t')==='s')return shared[Number(raw)]||'';
+    return tags(cell,'t').map(n=>n.textContent).join('')||raw||'';
+  }
+  if(val('A2')!=='Schema'||val('B2')!=='DAD-DEPT-KPI-2'||val('A3')!=='Department'||!byId.has(val('B3')))throw Error('Use the original department template. Its Settings sheet was not recognized.');
+  const rows=xml(await read(path('KPI Input')));
+  if(!tags(rows,'row').length)throw Error('The KPI Input sheet is missing.');
+  return val('B3');
+}
+function setBusy(v){
+  busy=v;
+  for(const b of document.querySelectorAll('#workbooks button,#reset,#signout'))b.disabled=v;
+}
+function download(blob,name){
+  const url=URL.createObjectURL(blob);
+  const a=el('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+async function render(){
+  const role=session;
+  if(!role)return;
+  const visible=role==='admin'?departments:[byId.get(role)];
+  const saved=await Promise.all(visible.map(d=>db('readonly',s=>s.get(d.id))));
+  if(role!==session)return;
+  grid.replaceChildren();
+  visible.forEach((d,i)=>{
+    const record=saved[i], card=el('article',null,'department');
+    const filename=record?record.name:'No workbook saved';
+    card.append(el('span',d.code+' · '+d.count,'dept-mark'),el('h3',d.name),el('p',filename,'small'));
+    if(record)card.append(el('p','Saved '+new Date(record.savedAt).toLocaleString(),'small'));
+    const actions=el('div',null,'desk-tools'), template=el('a','Download blank Excel ↓','button secondary');
+    template.href='../templates/'+d.id+'.xlsx';template.download=d.id+'.xlsx';
+    const input=el('input');input.type='file';input.accept='.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';input.hidden=true;
+    const upload=el('button',record?'Replace saved workbook ↑':'Upload workbook ↑','button');
+    upload.type='button';upload.onclick=()=>{if(!busy&&allowed(d.id))input.click();};
+    input.onchange=async()=>{
+      const file=input.files[0];input.value='';
+      if(!file||busy||!allowed(d.id))return;
+      setBusy(true);status('Checking '+d.name+' workbook…');
+      try{
+        const detected=await inspect(file);
+        if(detected!==d.id)throw Error('This file belongs to '+byId.get(detected).name+'. Choose the '+d.name+' template.');
+        if(!allowed(d.id))throw Error('Choose a department you can manage.');
+        await db('readwrite',s=>s.put({dept:d.id,name:file.name,bytes:new Blob([file],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),savedAt:Date.now()}));
+        await render();status('Workbook saved locally for '+d.name+'.');
+      }catch(e){status(e instanceof Error?e.message:'Could not save the workbook. Check browser storage and try again.',true);}
+      finally{setBusy(false);}
+    };
+    actions.append(template,upload,input);
+    if(record){
+      const downloadButton=el('button','Download saved workbook ↓','button secondary');downloadButton.type='button';
+      downloadButton.onclick=async()=>{
+        if(busy||!allowed(d.id))return;setBusy(true);
+        try{const current=await db('readonly',s=>s.get(d.id));if(!current)throw Error('This workbook was already reset.');download(current.bytes,current.name);}
+        catch(e){status(e.message||'Could not download the workbook.',true);}
+        finally{setBusy(false);}
+      };
+      actions.append(downloadButton);
+    }
+    card.append(actions);grid.append(card);
+  });
+  setBusy(busy);
+  $('reset').hidden=!saved.some(Boolean);
+}
+function signOut(){
+  session='';grid.replaceChildren();status('');$('preview').hidden=true;$('gate').hidden=false;
+  document.body.classList.remove('signed');who.value='';field.value='';hidePassword();who.focus();
+}
+$('signout').onclick=()=>{if(!busy)signOut();};
+$('access').onsubmit=async event=>{
+  event.preventDefault();
+  if(busy||session||(!byId.has(who.value)&&who.value!=='admin'))return;
+  if(field.value.trim()!==$('hint').textContent){$('message').textContent='That code does not match. Use the demo code shown above.';field.setAttribute('aria-invalid','true');field.focus();return;}
+  session=who.value;field.value='';hidePassword();field.removeAttribute('aria-invalid');$('message').textContent='';
+  $('gate').hidden=true;$('preview').hidden=false;document.body.classList.add('signed');
+  $('role').textContent=session==='admin'?'Demo administrator · All departments':'Department representative';
+  $('welcome').textContent=session==='admin'?'Executive reporting desk':byId.get(session).name;
+  $('welcome').focus();setBusy(true);
+  try{await render();}catch{status('Local storage is unavailable in this browser profile.',true);}
+  finally{setBusy(false);}
+};
+field.oninput=()=>{$('message').textContent='';field.removeAttribute('aria-invalid');};
+$('reset').onclick=()=>{
+  if(busy||!session)return;
+  $('confirm-title').textContent=session==='admin'?'Reset all department uploads?':'Reset '+byId.get(session).name+' uploads?';
+  dialog.returnValue='';dialog.showModal();
+};
+dialog.onclose=async()=>{
+  if(dialog.returnValue!=='reset'||busy||!session)return;
+  const role=session;setBusy(true);
+  try{
+    await db('readwrite',s=>role==='admin'?s.clear():s.delete(role));
+    await render();status(role==='admin'?'All local department uploads were cleared.':'Local workbook cleared for '+byId.get(role).name+'.');$('welcome').focus();
+  }catch{status('Reset failed. Your saved workbooks could not be cleared.',true);}
+  finally{setBusy(false);}
+};
+
+</script></body></html>
