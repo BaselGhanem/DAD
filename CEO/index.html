@@ -537,6 +537,7 @@ html :is(button, a, input, textarea):focus-visible { outline-color: var(--theme-
 <link rel="apple-touch-icon" href="../assets/pwa/ceo-192.png">
 <link rel="stylesheet" href="../assets/pwa/install.css?v=1">
 <script defer src="../assets/pwa/install.js?v=1"></script>
+<link rel="stylesheet" href="../assets/portal-navigation.css?v=1">
 </head>
 
 <body class="">
@@ -604,6 +605,10 @@ html :is(button, a, input, textarea):focus-visible { outline-color: var(--theme-
 
   <!-- Bottom -->
   <div class="border-t  px-2 py-3 space-y-1">
+    <a class="nav-item" href="../" aria-label="Executive portal" title="Executive portal">
+      <span class="material-symbols-outlined nav-icon" aria-hidden="true">grid_view</span>
+      <span class="nav-label sidebar-bottom-label">Executive portal</span>
+    </a>
     <button class="nav-item" data-action="support" type="button" aria-label="Support" title="Support">
       <span class="material-symbols-outlined nav-icon">help_center</span>
       <span class="nav-label sidebar-bottom-label">Support</span>
@@ -629,6 +634,10 @@ html :is(button, a, input, textarea):focus-visible { outline-color: var(--theme-
     </div>
 
     <div class="flex items-center gap-3">
+      <a class="executive-portal-return" href="../" aria-label="Return to executive portal" title="Return to executive portal">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3.5" y="3.5" width="6" height="6" rx="1"/><rect x="14.5" y="3.5" width="6" height="6" rx="1"/><rect x="3.5" y="14.5" width="6" height="6" rx="1"/><rect x="14.5" y="14.5" width="6" height="6" rx="1"/></svg>
+        <span class="executive-portal-return__label">Portal</span>
+      </a>
       <!-- Search -->
       <button onclick="openSearch()" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 transition-colors" type="button" aria-label="Search">
         <span class="material-symbols-outlined text-slate-400" style="font-size:18px">search</span>
@@ -1771,7 +1780,7 @@ document.addEventListener(`DOMContentLoaded`, async () => {
     const buttonSelector=`[data-action="report"]`;
     document.querySelectorAll(buttonSelector).forEach(button=>button.disabled=true);
     const [model,{executivePdf}]=await Promise.all([
-      import(`./finance.js?v=aligned`),import(`../CFO/executive-pdf.js?v=3`),
+      import(`./finance.js?v=metrics-1`),import(`../CFO/executive-pdf.js?v=3`),
     ]);
     financeModel=model;
     pdfRenderer=executivePdf;

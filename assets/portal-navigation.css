@@ -1,0 +1,32 @@
+/* Shared, history-independent return to the Executive Dashboards portal. */
+.executive-portal-return {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 9px;
+  border-radius: 10px;
+  color: var(--theme-accent, var(--teal, #076b6b));
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+}
+.executive-portal-return svg { flex: none; }
+.executive-portal-return:hover {
+  background: var(--theme-accent-soft, var(--teal-bg, #e3f4f2));
+}
+.executive-portal-return:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+@media (max-width: 520px) {
+  .executive-portal-return { padding: 0; }
+  .executive-portal-return__label { display: none; }
+}
+@media print {
+  .executive-portal-return { display: none !important; }
+}

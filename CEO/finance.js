@@ -35,7 +35,7 @@ export function salesSeries(market){
     metric(`Net Revenue`,`usdExactM`,values.map(x=>x.figures.revenue/1e6)),
     metric(`Revenue vs Budget`,`percent`,values.map(x=>growth(x.figures.revenue,x.budget.revenue))),
     metric(`Markets in Scope`,`count`,values.map(x=>x.markets)),
-    metric(`Sales Growth YoY`,`percent`,values.map(x=>growth(x.figures.revenue,x.prior.revenue))),
+    metric(`Net Revenue Growth YoY`,`percent`,values.map(x=>growth(x.figures.revenue,x.prior.revenue))),
   ];
 }
 export function financeBreakdown(quarter){

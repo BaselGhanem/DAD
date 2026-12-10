@@ -4,6 +4,7 @@ import {
 } from "./model.js?v=aligned";
 import {executivePdf} from "./executive-pdf.js?v=3";
 import {explanations} from "./help.js?v=2";
+import {closedActualMonthsThrough} from '../assets/group-finance-reference.js';
 
 const views = {
   overview:[`Executive Overview`,`dashboard`,`Profitability, liquidity and priorities at a glance.`],
@@ -108,12 +109,13 @@ function sectionData(){
   const periods=reportWindows[state.window]?.months||[month];
   const {rows,figures:actual,internal}=periodFinancials(state,periods);
   const {rows:base,figures:target}=periodFinancials(state,periods,state.compare);
-  const {figures:ytd}=periodFinancials(state,range(month,true));
+  const ytdPeriods=closedActualMonthsThrough(month);
+  const {figures:ytd}=periodFinancials(state,ytdPeriods);
   const schedule=cashSchedule(state);
   const baseCash=cashSchedule(state,state.compare);
   const wc=workingCapital(state,month,state.window===`Q4`?`forecast`:`actual`);
   const baseWC=workingCapital(state,month,state.compare);
-  return {rows,base,actual,target,ytd,schedule,baseCash,wc,baseWC,periods,internal,contributions:bridge(rows,base)};
+  return {rows,base,actual,target,ytd,ytdPeriods,schedule,baseCash,wc,baseWC,periods,internal,contributions:bridge(rows,base)};
 }
 
 function alerts(data){
@@ -134,15 +136,16 @@ function alerts(data){
 function overview(d){
   const current={...d.actual,...cashForPeriods(d.schedule,d.periods),...d.wc};
   const reference={...d.target,...cashForPeriods(d.baseCash,d.periods),...d.baseWC};
-  const ytd={...d.ytd,operating:d.schedule.slice(0,state.month+1).reduce((sum,row)=>sum+row.operating,0)};
+  const ytd={...d.ytd,operating:cashForPeriods(d.schedule,d.ytdPeriods).operating};
+  const ytdLabel=`Actual YTD through ${months[d.ytdPeriods.at(-1)]}`;
   const cards=metricInfo.map(m=>{
     const visible=!state.market||!m.entityOnly;
     const delta=current[m.key]-reference[m.key];
     const marker=m.key===`nwc`?``:delta<0?`bad`:`good`;
-    return `<div class="metric-shell"><a class="metric" href="${esc(hashFor(m.page,{metric:m.key}))}"><span class="metric-icon material-symbols-outlined" aria-hidden="true">${m.icon}</span><span class="metric-label">${esc(m.label)}</span><strong class="metric-value">${visible?m.format(current[m.key]):`—`}</strong><small class="${marker}">${visible?`${sign(delta,m.delta||m.format)} vs ${references[state.compare]}`:`Company-level measure`}</small><small>${visible?m.stock?`Month-end balance`:`YTD ${m.format(ytd[m.key])}`:`Clear market to view`}</small></a>${infoButton(m.key,m.label)}</div>`;
+    return `<div class="metric-shell"><a class="metric" href="${esc(hashFor(m.page,{metric:m.key}))}"><span class="metric-icon material-symbols-outlined" aria-hidden="true">${m.icon}</span><span class="metric-label">${esc(m.label)}</span><strong class="metric-value">${visible?m.format(current[m.key]):`—`}</strong><small class="${marker}">${visible?`${sign(delta,m.delta||m.format)} vs ${references[state.compare]}`:`Company-level measure`}</small><small>${visible?m.stock?`Month-end balance`:`${ytdLabel}: ${m.format(ytd[m.key])}`:`Clear market to view`}</small></a>${infoButton(m.key,m.label)}</div>`;
   }).join(``);
   const summaries=alerts(d);
-  blocks.push({title:`Executive KPIs`,columns:[plain(`KPI`),plain(currentLabel()),plain(`Reference`),plain(`YTD`)],rows:metricInfo.filter(m=>!state.market||!m.entityOnly).map(m=>[m.label,m.format(current[m.key]),m.format(reference[m.key]),m.stock?`Month-end`:m.format(ytd[m.key])])});
+  blocks.push({title:`Executive KPIs`,columns:[plain(`KPI`),plain(currentLabel()),plain(`Reference`),plain(ytdLabel)],rows:metricInfo.filter(m=>!state.market||!m.entityOnly).map(m=>[m.label,m.format(current[m.key]),m.format(reference[m.key]),m.stock?`Month-end`:m.format(ytd[m.key])])});
   blocks.push({title:`Priority watchlist`,columns:[plain(`Issue`),money(`Impact`),plain(`Due`),plain(`Reason`)],rows:summaries.map(a=>[a.label,a.impact,displayDate.format(a.due),a.reason])});
   return `<div class="cards">${cards}</div><div class="rail">${panel(`profitSummary`,`Profitability vs ${references[state.compare]}`,bars(`EBITDA comparison`,[[state.window===`Q4`?`Q4 EBITDA outlook`:`Actual EBITDA`,d.actual.ebitda],[references[state.compare],d.target.ebitda]])+`<a class="inline" href="${esc(hashFor(`profit`,{metric:`ebitda`}))}">Explore EBITDA drivers →</a>`,`Variance ${sign(d.actual.ebitda-d.target.ebitda,cash)} ${currency()}`)}
   ${state.market?noMarket(`Cash through year-end`):panel(`yearCash`,`Cash through year-end`,bars(`Closing cash`,d.schedule.slice(state.month).map(r=>[`${r.label} ${r.forecast?`Fcst`:`Act`}`,r.closing]))+`<a class="inline" href="${esc(hashFor(`cash`,{metric:`closing`}))}">View cash schedule →</a>`,`Closing cash · ${currency()}`)}

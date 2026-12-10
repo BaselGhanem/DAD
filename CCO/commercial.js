@@ -2,6 +2,8 @@ import {year,latestMonth,months,salesRows,periodMonths,summarize,outlook,marketS
 import {makeWorkbook} from './workbook.js';
 import {executivePdf} from '../CFO/executive-pdf.js?v=3';
 
+import {consolidatedRevenueReference} from '../assets/group-finance-reference.js';
+
 const sections={
   overview:[`Commercial Overview`,`dashboard`,`Performance against budget, market closures and the year-end outlook.`],
   markets:[`Markets & Channels`,`language`,`Explore Country → Market → Product Group → SKU and compare Private, LPO and Tender.`],
@@ -58,6 +60,7 @@ function context(){
   const selectedMarkets=new Set(rows.map(r=>r.market));
   const pending=marketStatus.filter(r=>r.month===state.month&&selectedMarkets.has(r.market)&&!r.closed);
   return {rows,periodRows,ytdRows,selected,pending,label:namePeriod(selected[0],selected.at(-1)),scope:filters.map(k=>state[k]).filter(Boolean).join(` / `)||`Dar Al Dawa Group`,
+    financeReference:consolidatedRevenueReference(state),
     main:summarize(periodRows,state.unit,state.mode),ytd:summarize(ytdRows,state.unit,state.mode),yearEnd:outlook(rows,state.unit,state.mode)};
 }
 const link=(page,label,changes={})=>`<a href="${esc(href(page,changes))}">${esc(label)}</a>`;
@@ -90,7 +93,7 @@ function closure(d){
 function overview(d){
   const a=d.main, y=d.ytd, fy=d.yearEnd;
   const openOnly=d.periodRows.every(r=>!r.closed);
-  const label=state.unit===`Usd`?`Net Sales`:`Net Sales Units`;
+  const label=state.unit===`Usd`?`${state.type} Net Sales`:`${state.type} Net Sales Units`;
   const compared=[`all`,`budgeted`].map(mode=>{
     const s=summarize(d.periodRows,state.unit,mode);
     return [modeName(mode),openOnly?`—`:short(s.actual),openOnly?`—`:short(s.budget),openOnly?`—`:sign(s.gap),pct(s.achievement)];
@@ -107,6 +110,7 @@ function overview(d){
     ${card(`bar_chart`,`Gross Margin`,pct(a.margin),`${short(a.grossProfit,`Usd`)} gross profit · USD`,`products`)}
     ${card(`query_stats`,`FY Outlook`,short(fy.closed+fy.forecast),`${pct(div(fy.closed+fy.forecast,fy.budget))} vs FY budget`,`forecast`)}
   </div><div class="details cco-details">
+    ${d.financeReference?panel(`Group Net Revenue · Finance Reference`,summaryTable([[d.label,dollars(d.financeReference.revenue,2)]],[`Financial reporting period`,`Net revenue (USD)`]),`${d.financeReference.basis} · Same source as CEO and CFO. Commercial ${state.type} sales above use their own reported market-months.`,true):``}
     ${panel(`Actual vs Budget`,summaryTable(compared,[`Comparison`,`Actual`,`Budget`,`Variance`,`Ach. %`]),`Both views use the same budget for closed markets.`,true)}
     ${panel(`YTD Performance`,summaryTable([[short(y.actual),short(y.prior),pct(y.growth),pct(y.achievement)]],[`Actual`,`Prior year`,`YoY growth`,`Ach. %`]),`January to ${months[state.month-1]} · matched market-months`)}
     ${panel(`Largest Country Gaps`,table([`Country`,`Budget gap`],scope.map(([name,s])=>[link(`markets`,name,{country:name,market:``,group:``,sku:``}),esc(sign(s.gap))])),`Closed-market actuals vs budget`)}
@@ -277,9 +281,10 @@ function downloadPdf(){
   const bytes=executivePdf({role:`CCO`,period:`${d.label} | ${state.type}`,scope:d.scope,currency:state.unit===`Usd`?`USD`:`Units`,reference:`Budget`},[
     {title:`Reporting Scope`,columns:[`Item`,`Selection`],rows:[[`A & B view`,modeName(state.mode)],[`Market close`,statusFor(d)]]},
     {title:`Executive KPIs`,columns:[`Measure`,`Period`,`YTD`,`Basis`],rows:[
-      [`Net Sales`,short(s.actual),short(y.actual),state.unit===`Usd`?`USD`:`Units`],[`Growth vs prior year`,pct(s.growth),pct(y.growth),`Like for like`],
+      [`${state.type} Net Sales`,short(s.actual),short(y.actual),state.unit===`Usd`?`USD`:`Units`],[`Growth vs prior year`,pct(s.growth),pct(y.growth),`Like for like`],
       [`Gross Profit`,short(s.grossProfit,`Usd`),short(y.grossProfit,`Usd`),`USD`],[`Gross Margin`,pct(s.margin),pct(y.margin),`Percentage`],
     ]},
+    ...(d.financeReference?[{title:`Group Net Revenue - Finance Reference`,columns:[`Period`,`Net revenue (USD)`,`Basis`],rows:[[d.label,dollars(d.financeReference.revenue,2),`Closed actuals, consolidated group; not commercial sales`]]}]:[]),
     {title:`Actual vs Budget`,columns:[`Comparison`,`Actual`,`Budget`,`Achievement`],rows:comparisons},
     {title:`Year-end Outlook`,columns:[`Measure`,`Value`],rows:[[`Closed actual`,short(fy.closed)],[`Open forecast`,short(fy.forecast)],[`FY Outlook`,short(fy.closed+fy.forecast)],[`FY Budget`,short(fy.budget)],[`Variance to budget`,sign(fy.closed+fy.forecast-fy.budget)]]},
     ...(d.pending.length?[{title:`Markets Awaiting Close`,columns:[`Market`,`Follow-up owner`],rows:d.pending.map(r=>[r.market,r.manager])}]:[]),
@@ -291,7 +296,8 @@ function downloadExcel(){
   const metadata=[[`Setting`,`Value`],[`Sales basis`,state.type],[`Display`,state.unit===`Usd`?`Value (USD)`:`Units`],
     [`Period`,d.label],[`Scope`,d.scope],[`A & B view`,modeName(state.mode)],[`Status`,statusFor(d)],
     [`Period comparison rule`,`Actual and budget use closed market-months only.`],[`FY outlook rule`,`Closed actual + forecast for open market-months.`],[`Budget and Forecast tabs`,`Full fiscal year; Sales tab covers the selected closed periods.`],
-    [`Scenario`,`Illustrative figures used for presentation.`]];
+    [`Scenario`,`Illustrative figures used for presentation.`],
+    ...(d.financeReference?[[`Group Net Revenue (USD) - Finance Reference`,d.financeReference.revenue],[`Finance reference period`,d.label],[`Finance reference basis`,`Closed actuals, consolidated group; not commercial sales`]]:[])];
   const dimensions=[`Month`,`Country`,`Market`,`Sector`,`Product Group`,`SKU`,`Budget Type`];
   const keys=r=>[`${year}-${String(r.month).padStart(2,`0`)}`,r.country,r.market,r.sector,r.group,r.sku,r.budgeted?`Budgeted`:`Not Budgeted`];
   const included=r=>state.mode===`all`||r.budgeted;
